@@ -1,92 +1,122 @@
 # Predicción del nivel del lago Titicaca mediante aprendizaje automático y variables climáticas acumuladas
 
-Proyecto final de Epistemología — Ingeniería de Software y Sistemas, Universidad Nacional de Juliaca, 2026-II.
+Proyecto de investigación formativa — Epistemología 2026-II.
 
-## Pregunta de investigación
+## Institución
 
-¿La incorporación de variables climáticas acumuladas mejora la predicción del nivel del lago Titicaca respecto al uso exclusivo de registros históricos? Se evalúa también su aporte incremental frente al clima mensual.
+Universidad Nacional de Juliaca (UNAJ).
+Escuela Profesional de Ingeniería de Software y Sistemas.
+Juliaca, Puno, Perú.
 
-## Datos y metodología
+## Autores
 
-Se integran observaciones altimétricas DAHITI ([lago Titicaca](https://dahiti.dgfi.tum.de/en/181/water-level-altimetry/)) y datos diarios [NASA POWER](https://power.larc.nasa.gov/data-access-viewer/) (latitud -15.8715, longitud -69.343). El clima representa un punto de referencia, no toda la cuenca. Periodo: 2003–2025. De 276 meses, 243 tienen nivel observado; se obtienen 215 pares predictivos completos, sin interpolar niveles faltantes.
-
-Se predice la variación del nivel del siguiente mes y se suma al nivel actual. División por fecha objetivo: entrenamiento hasta 2018 (166), validación 2019–2021 (28), prueba 2022–2025 (21). Se emplea validación temporal expansiva de cinco rondas sobre desarrollo y semilla 42.
-
-| Experimento | Variables |
+| Autor | ORCID |
 |---|---|
-| E0 | Persistencia: nivel actual como pronóstico |
-| E1 | Nivel actual |
-| E2 | E1 + precipitación, temperatura, humedad y viento mensuales |
-| E3 | E2 + precipitación acumulada de 2 y 3 meses |
+| Cristian Jeanpier Lupaca Yucra | [0009-0005-4957-7833](https://orcid.org/0009-0005-4957-7833) |
+| Edward Angel Paricahua Quispe | [0009-0004-7953-9507](https://orcid.org/0009-0004-7953-9507) |
+| Rodrigo Salvador Limachi Mamani | [0009-0006-3795-8265](https://orcid.org/0009-0006-3795-8265) |
+| Luis Javier Condori Huarilloclla | [0009-0005-6043-3603](https://orcid.org/0009-0005-6043-3603) |
+| Ander Jhoau Pacori Sucasaca | [0009-0005-3820-9808](https://orcid.org/0009-0005-3820-9808) |
+| Sintya Camila Huahuacondori Ñaupa | [0009-0007-6545-5355](https://orcid.org/0009-0007-6545-5355) |
 
-Algoritmos: regresión lineal, Random Forest (200 árboles, profundidad 5, mínimo 3 muestras por hoja), XGBoost (150 árboles, profundidad 3, tasa 0.03, subsample y colsample_bytree 0.8). Métricas: MAE, RMSE y R².
+Autor de correspondencia: Edward Angel Paricahua Quispe.
 
-## Resultados
+## Objetivo
 
-| Configuración | MAE en prueba (cm) |
-|---|---:|
-| E0 Persistencia | 10.77 |
-| E3 Random Forest (seleccionado en validación) | 7.14 |
-| E2 Regresión lineal (menor error observado en prueba) | 6.03 |
+Evaluar la contribución de las variables climáticas mensuales y las precipitaciones acumuladas a la predicción del nivel del lago Titicaca del mes siguiente mediante algoritmos de aprendizaje automático.
 
-El modelo seleccionado previamente reduce el MAE observado en 33.73% frente a persistencia. E2 Random Forest obtiene el menor MAE promedio en validación temporal (8.01 cm). La comparación E1–E2 en regresión lineal es significativa bajo Wilcoxon bilateral con corrección Holm (p ajustado 0.0025). No se detecta mejora significativa de E3 respecto de E2. La importancia por permutación en validación destaca la precipitación mensual (3.50 cm de incremento medio del MAE de variación). Estos resultados no prueban causalidad ni ausencia de efecto hidrológico.
+## Fuentes de datos
 
-## Estado de esta copia
+- DAHITI: https://dahiti.dgfi.tum.de/en/181/water-level-altimetry/
+- NASA POWER: https://power.larc.nasa.gov/data-access-viewer/
+- Periodo de análisis mensual: 2003–2025.
+- Coordenadas meteorológicas: -15.8715, -69.343.
 
-Paquete de preparación, no publicado ni licenciado todavía. No subir hasta confirmar titularidad, autorización de los autores y revisión del historial Git. No incluye CSV, PNG ni modelos generados. La licencia MIT es únicamente una propuesta para código propio; no se extiende a datos de terceros.
+## Metodología
 
-## Estructura
+Se compararon cuatro escenarios experimentales:
 
-```text
-codigo/          # 10 scripts Python
-datos/           # Vacío: obtener insumos de sus proveedores
-documentacion/   # Diccionario, fuentes e integridad
-modelos/         # Se generan localmente
-resultados/      # Se generan localmente
-requirements.txt # Dependencias registradas
-README.md
-```
+- E0: persistencia.
+- E1: nivel actual del lago.
+- E2: nivel actual y variables climáticas mensuales.
+- E3: variables de E2 y precipitaciones acumuladas de dos y tres meses.
 
-## Reproducción en Windows PowerShell
+Los algoritmos evaluados fueron regresión lineal, Random Forest y XGBoost.
 
-El entorno reportado es Python 3.15.3. La disponibilidad de las versiones exactas y la instalación limpia aún deben comprobarse.
+El conjunto predictivo contiene 215 registros: 166 de entrenamiento, 28 de validación y 21 de prueba. Se aplicaron cinco rondas de validación temporal expansiva.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
+## Resultados principales
 
-Obtener los datos de sus proveedores y colocarlos en `datos/dahiti_titicaca.csv` y `datos/nasa_power_titicaca.csv`. Consultar `documentacion/fuentes_datos.md` y `documentacion/integridad_datos.csv`. El archivo DAHITI usa separador punto y coma; NASA POWER contiene 12 líneas de metadatos antes del encabezado CSV. No redistribuir archivos sin verificar los permisos correspondientes.
+| Indicador | Resultado |
+|---|---|
+| Mejor modelo en validación convencional | E3 Random Forest |
+| MAE de validación de E3 Random Forest | 8.17 cm |
+| MAE de prueba de E3 Random Forest | 7.14 cm |
+| Reducción del MAE frente a persistencia | 33.73 % |
+| Menor MAE observado en prueba | E2 Regresión Lineal: 6.03 cm |
+| Mejor MAE promedio en validación expansiva | E2 Random Forest: 8.01 cm |
+| Aporte del clima mensual en regresión lineal | p ajustado = 0.0025 |
 
-Ejecutar desde la raíz del proyecto, en orden:
+Las variables climáticas mensuales mejoraron el rendimiento predictivo. No se demostró una mejora adicional estadísticamente significativa al incorporar precipitaciones acumuladas.
 
-```powershell
-$python = '.\.venv\Scripts\python.exe'
-Get-ChildItem codigo -Filter '*.py' | Sort-Object Name | ForEach-Object {
-    & $python $_.FullName
-    if ($LASTEXITCODE -ne 0) { throw "Error en $($_.Name)" }
-}
-```
+La importancia por permutación identificó la precipitación mensual como la variable de mayor importancia para el Random Forest evaluado. Este resultado no implica causalidad.
 
-Los scripts generan datasets procesados, modelos y resultados. No cargar archivos joblib de fuentes no confiables.
+## Estructura del repositorio
 
-## Limitaciones y reproducibilidad
+- codigo/: diez scripts Python.
+- datos/: ubicación local de los datos originales, no incluidos.
+- documentacion/: diccionario de variables, documentación técnica y auditorías.
+- modelos/: ubicación de los modelos generados localmente.
+- resultados/publicables/tablas/: diez tablas de resultados agregados.
+- resultados/publicables/figuras/: ocho figuras científicas.
+- requirements.txt: dependencias computacionales.
 
-Muestra de prueba pequeña (21 observaciones), meses faltantes, observaciones irregulares, posible dependencia temporal de errores y representatividad espacial limitada del clima. Las rondas temporales contienen igual número de registros, no necesariamente igual duración calendario. El pronóstico retrospectivo a un mes supone disponibilidad de los datos del mes actual; no se ha validado su latencia operativa. La selección inicial se conserva y los resultados de prueba de otros modelos son comparativos. La instalación limpia, la revisión bibliográfica y los permisos de redistribución están pendientes de confirmación.
+## Reproducción de los experimentos
 
-## Referencias de datos
+Entorno original reportado: Python 3.15.3.
 
-- Schwatke et al. (2015). DAHITI. https://doi.org/10.5194/hess-19-4345-2015
-- NASA POWER. https://power.larc.nasa.gov/
+1. Clonar el repositorio.
+2. Crear y activar un entorno virtual.
+3. Instalar las dependencias mediante python -m pip install -r requirements.txt.
+4. Obtener los datos de DAHITI y NASA POWER respetando sus condiciones de uso.
+5. Colocar los archivos originales en datos/.
+6. Ejecutar los diez scripts en orden numérico desde la raíz del proyecto.
+7. Comparar los resultados obtenidos con las métricas agregadas disponibles.
 
-## Autoría y transparencia
+Consultar documentacion/Documentacion_tecnica_Titicaca.md para conocer los parámetros, dependencias y controles de aceptación.
 
-Completar nombres, correos institucionales y ORCID de los integrantes antes de publicar. Se utilizó ChatGPT como apoyo para programación, revisión e interpretación; los integrantes ejecutaron los programas y deben verificar los resultados. Completar la declaración de IA según las exigencias del curso. La licencia del código debe ser acordada por los autores; las condiciones de los datos son independientes.
+La reproducción exacta depende de disponer de los mismos datos originales y versiones de las bibliotecas. No se ha certificado una instalación limpia independiente.
 
+## Disponibilidad de datos y código
 
-## Documentación técnica (pasos 23 y 24)
+El repositorio contiene el código fuente, documentación técnica y una selección de resultados agregados.
+
+No incluye los datos originales de DAHITI, conjuntos derivados con observaciones individuales, predicciones individuales ni modelos entrenados.
+
+Las condiciones de redistribución de los datos deben respetarse. La disponibilidad pública del repositorio no implica automáticamente una licencia abierta de reutilización del código.
+
+La autorización definitiva de publicación y la adopción de una licencia de software requieren confirmación de sus titulares.
+
+## Documentación
 
 - [Diccionario de variables](documentacion/Diccionario_variables_Titicaca.md)
-- [Guía de los diez scripts y reproducción](documentacion/Documentacion_tecnica_Titicaca.md)
+- [Documentación técnica](documentacion/Documentacion_tecnica_Titicaca.md)
+- [Auditoría de licencias](documentacion/auditoria_licencias.md)
+- [Fuentes de datos](documentacion/fuentes_datos.md)
+- [Resultados científicos](resultados/publicables/)
 
-Paquete de preparación: publicación y licencia del código aún pendientes de autorización.
+## Limitaciones
+
+La disponibilidad irregular de observaciones altimétricas, el tamaño reducido del conjunto de prueba, la dependencia temporal y el análisis exploratorio sobre la serie completa limitan el alcance de las conclusiones.
+
+## Inteligencia artificial
+
+Se utilizó ChatGPT como apoyo en programación, documentación y redacción. La revisión, validación y responsabilidad científica corresponden a los autores.
+
+## Referencia de DAHITI
+
+Schwatke, C., Dettmering, D., Bosch, W., & Seitz, F. (2015). DAHITI – An innovative approach for estimating water level time series over inland waters using multi-mission satellite altimetry. Hydrology and Earth System Sciences, 19, 4345–4364. https://doi.org/10.5194/hess-19-4345-2015
+
+## Repositorio
+
+https://github.com/20EDWARD-A/prediccion-nivel-lago-titicaca-publico
