@@ -1,0 +1,15 @@
+/.venv/
+**/__pycache__/
+*.py[cod]
+.env
+.env.*
+*.pem
+*.key
+/datos/*
+!/datos/.gitkeep
+/modelos/*
+!/modelos/.gitkeep
+/resultados/*
+!/resultados/.gitkeep
+*.joblib
+*.pkl
